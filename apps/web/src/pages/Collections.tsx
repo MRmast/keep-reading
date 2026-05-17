@@ -127,7 +127,7 @@ export default function CollectionsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this collection?')) return;
+    if (!confirm('确定删除此合集？')) return;
     try {
       await deleteCollection(id);
       if (selectedCollection?.id === id) {
@@ -157,7 +157,6 @@ export default function CollectionsPage() {
     setModalLoading(true);
     try {
       await addPaperToCollection(selectedCollection.id, paperId);
-      // Refresh detail
       const res = await getCollection(selectedCollection.id);
       const data = res.data;
       setCollectionPapers((data.papers || []).map((p: any) => ({
@@ -207,7 +206,7 @@ export default function CollectionsPage() {
             className="btn-ghost gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            返回
           </button>
           <div className="flex items-center gap-3">
             <button
@@ -219,14 +218,14 @@ export default function CollectionsPage() {
               className="btn-secondary gap-2"
             >
               <Pencil className="w-4 h-4" />
-              Edit
+              编辑
             </button>
             <button
               onClick={() => handleDelete(selectedCollection.id)}
               className="btn-danger gap-2"
             >
               <Trash2 className="w-4 h-4" />
-              Delete
+              删除
             </button>
           </div>
         </div>
@@ -247,11 +246,11 @@ export default function CollectionsPage() {
 
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-slate-500">
-            {collectionPapers.length} paper{collectionPapers.length === 1 ? '' : 's'}
+            {collectionPapers.length} 篇论文
           </p>
           <button onClick={openAddPaper} className="btn-primary gap-2">
             <Plus className="w-4 h-4" />
-            Add Paper
+            添加论文
           </button>
         </div>
 
@@ -262,10 +261,10 @@ export default function CollectionsPage() {
         ) : collectionPapers.length === 0 ? (
           <div className="card p-12 empty-state">
             <BookOpen className="w-12 h-12 mb-3 text-slate-300" />
-            <p className="text-slate-500 mb-4">No papers in this collection yet.</p>
+            <p className="text-slate-500 mb-4">此合集暂无论文</p>
             <button onClick={openAddPaper} className="btn-primary gap-2">
               <Plus className="w-4 h-4" />
-              Add Paper
+              添加论文
             </button>
           </div>
         ) : (
@@ -276,7 +275,7 @@ export default function CollectionsPage() {
                   <FileText className="w-5 h-5 text-primary-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-slate-900 truncate">{paper.title || 'Untitled Paper'}</h4>
+                  <h4 className="font-medium text-slate-900 truncate">{paper.title || '未命名论文'}</h4>
                   <p className="text-sm text-slate-500 mt-0.5 truncate">{paper.authors?.join(', ')}</p>
                   {paper.notes && (
                     <p className="text-sm text-slate-600 mt-2 bg-slate-50 p-2 rounded-lg">{paper.notes}</p>
@@ -286,14 +285,14 @@ export default function CollectionsPage() {
                   <Link
                     to={`/papers/${paper.paperId}`}
                     className="btn-ghost p-2"
-                    title="View paper"
+                    title="查看论文"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <button
                     onClick={() => handleRemovePaper(paper.paperId)}
                     className="btn-ghost p-2 text-red-500 hover:text-red-600 hover:bg-red-50"
-                    title="Remove from collection"
+                    title="从合集移除"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -308,7 +307,7 @@ export default function CollectionsPage() {
           <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col animate-slide-up">
               <div className="flex items-center justify-between p-5 border-b border-slate-100">
-                <h3 className="section-title">Add Paper to Collection</h3>
+                <h3 className="section-title">添加论文到合集</h3>
                 <button onClick={() => setShowAddPaperModal(false)} className="btn-ghost p-2">
                   <X className="w-4 h-4" />
                 </button>
@@ -318,7 +317,7 @@ export default function CollectionsPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search papers..."
+                    placeholder="搜索论文..."
                     value={addPaperSearch}
                     onChange={(e) => setAddPaperSearch(e.target.value)}
                     className="input pl-9"
@@ -330,7 +329,7 @@ export default function CollectionsPage() {
                 {filteredAddPapers.length === 0 ? (
                   <div className="py-12 text-center text-slate-400">
                     <BookOpen className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-                    <p className="text-sm">No papers found to add.</p>
+                    <p className="text-sm">没有可添加的论文</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -361,33 +360,33 @@ export default function CollectionsPage() {
           <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-md animate-slide-up">
               <div className="p-6">
-                <h3 className="section-title mb-4">Edit Collection</h3>
+                <h3 className="section-title mb-4">编辑合集</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">名称</label>
                     <input
                       type="text"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       className="input"
-                      placeholder="Collection name"
+                      placeholder="合集名称"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">描述</label>
                     <textarea
                       value={formDesc}
                       onChange={(e) => setFormDesc(e.target.value)}
                       className="textarea"
                       rows={3}
-                      placeholder="Optional description"
+                      placeholder="可选描述"
                     />
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-3 mt-6">
-                  <button onClick={() => setShowEditModal(false)} className="btn-ghost">Cancel</button>
+                  <button onClick={() => setShowEditModal(false)} className="btn-ghost">取消</button>
                   <button onClick={handleUpdate} disabled={modalLoading} className="btn-primary">
-                    {modalLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Changes'}
+                    {modalLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : '保存更改'}
                   </button>
                 </div>
               </div>
@@ -406,13 +405,13 @@ export default function CollectionsPage() {
             <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center shadow-glow">
               <FolderHeart className="w-5 h-5 text-white" />
             </div>
-            Collections
+            合集
           </h2>
-          <p className="text-slate-500 mt-1">Organize your papers into curated collections.</p>
+          <p className="text-slate-500 mt-1">整理你的论文到精选合集</p>
         </div>
         <button onClick={() => setShowCreateModal(true)} className="btn-primary gap-2">
           <Plus className="w-4 h-4" />
-          New Collection
+          新建合集
         </button>
       </div>
 
@@ -421,7 +420,7 @@ export default function CollectionsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search collections..."
+            placeholder="搜索合集..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="input pl-10"
@@ -442,11 +441,11 @@ export default function CollectionsPage() {
       ) : filteredCollections.length === 0 ? (
         <div className="card p-16 empty-state">
           <FolderHeart className="w-12 h-12 mb-3 text-slate-300" />
-          <p className="text-slate-500 mb-1">No collections yet.</p>
-          <p className="text-sm text-slate-400 mb-6">Create a collection to organize your research papers.</p>
+          <p className="text-slate-500 mb-1">暂无合集</p>
+          <p className="text-sm text-slate-400 mb-6">创建合集来组织你的研究论文</p>
           <button onClick={() => setShowCreateModal(true)} className="btn-primary gap-2">
             <Plus className="w-4 h-4" />
-            New Collection
+            新建合集
           </button>
         </div>
       ) : (
@@ -468,7 +467,7 @@ export default function CollectionsPage() {
                 <p className="text-sm text-slate-500 line-clamp-2 mb-3">{col.description}</p>
               )}
               <p className="text-xs text-slate-400 font-medium">
-                {col.paperCount || 0} paper{(col.paperCount || 0) === 1 ? '' : 's'}
+                {col.paperCount || 0} 篇论文
               </p>
             </button>
           ))}
@@ -480,34 +479,34 @@ export default function CollectionsPage() {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md animate-slide-up">
             <div className="p-6">
-              <h3 className="section-title mb-4">New Collection</h3>
+              <h3 className="section-title mb-4">新建合集</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">名称</label>
                   <input
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     className="input"
-                    placeholder="e.g., Transformer Papers"
+                    placeholder="例如：Transformer 论文集"
                     autoFocus
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">描述</label>
                   <textarea
                     value={formDesc}
                     onChange={(e) => setFormDesc(e.target.value)}
                     className="textarea"
                     rows={3}
-                    placeholder="Optional description"
+                    placeholder="可选描述"
                   />
                 </div>
               </div>
               <div className="flex items-center justify-end gap-3 mt-6">
-                <button onClick={() => setShowCreateModal(false)} className="btn-ghost">Cancel</button>
+                <button onClick={() => setShowCreateModal(false)} className="btn-ghost">取消</button>
                 <button onClick={handleCreate} disabled={modalLoading || !formName.trim()} className="btn-primary">
-                  {modalLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create'}
+                  {modalLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : '创建'}
                 </button>
               </div>
             </div>

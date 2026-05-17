@@ -147,25 +147,25 @@ export default function AgentsPage() {
             <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-glow">
               <Cpu className="w-5 h-5 text-white" />
             </div>
-            Agents
+            代理
           </h2>
-          <p className="text-slate-500 mt-1">Monitor and manage active AI agents.</p>
+          <p className="text-slate-500 mt-1">监控并管理活跃的 AI 代理。</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={<Cpu className="w-5 h-5 text-primary-600" />} label="Total Agents" value={stats.totalAgents || agents.length} />
-        <StatCard icon={<Activity className="w-5 h-5 text-emerald-600" />} label="Active" value={stats.activeAgents || agents.filter(a => a.status === 'running').length} />
-        <StatCard icon={<Zap className="w-5 h-5 text-blue-600" />} label="Completed" value={stats.completedExecutions || 0} />
-        <StatCard icon={<Terminal className="w-5 h-5 text-red-600" />} label="Failed" value={stats.failedExecutions || 0} />
+        <StatCard icon={<Cpu className="w-5 h-5 text-primary-600" />} label="代理总数" value={stats.totalAgents || agents.length} />
+        <StatCard icon={<Activity className="w-5 h-5 text-emerald-600" />} label="活跃" value={stats.activeAgents || agents.filter(a => a.status === 'running').length} />
+        <StatCard icon={<Zap className="w-5 h-5 text-blue-600" />} label="已完成" value={stats.completedExecutions || 0} />
+        <StatCard icon={<Terminal className="w-5 h-5 text-red-600" />} label="失败" value={stats.failedExecutions || 0} />
       </div>
 
       {/* Agent List */}
       <div className="card">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="section-title">Active Agents</h3>
-          <span className="text-xs text-slate-400 font-medium">Auto-refresh every 5s</span>
+          <h3 className="section-title">活跃代理</h3>
+          <span className="text-xs text-slate-400 font-medium">每 5 秒自动刷新</span>
         </div>
 
         {loading ? (
@@ -175,7 +175,7 @@ export default function AgentsPage() {
         ) : agents.length === 0 ? (
           <div className="empty-state py-16">
             <Cpu className="w-12 h-12 mb-3 text-slate-300" />
-            <p className="text-slate-500">No agents running.</p>
+            <p className="text-slate-500">暂无运行中的代理。</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -209,7 +209,7 @@ export default function AgentsPage() {
                       <button
                         onClick={(e) => { e.stopPropagation(); handlePause(agent.id); }}
                         className="p-1.5 rounded-lg hover:bg-amber-50 text-slate-400 hover:text-amber-600 transition-colors"
-                        title="Pause"
+                        title="暂停"
                       >
                         <Pause className="w-4 h-4" />
                       </button>
@@ -217,7 +217,7 @@ export default function AgentsPage() {
                       <button
                         onClick={(e) => { e.stopPropagation(); handleResume(agent.id); }}
                         className="p-1.5 rounded-lg hover:bg-emerald-50 text-slate-400 hover:text-emerald-600 transition-colors"
-                        title="Resume"
+                        title="恢复"
                       >
                         <Play className="w-4 h-4" />
                       </button>
@@ -225,7 +225,7 @@ export default function AgentsPage() {
                     <button
                       onClick={(e) => { e.stopPropagation(); handleKill(agent.id); }}
                       className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors"
-                      title="Kill"
+                      title="终止"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -270,13 +270,13 @@ export default function AgentsPage() {
                       <p className="text-sm font-mono text-slate-700 truncate">{selectedAgent.id}</p>
                     </div>
                     <div className="bg-slate-50 rounded-xl p-4">
-                      <p className="text-xs text-slate-400 mb-1">Type</p>
+                      <p className="text-xs text-slate-400 mb-1">类型</p>
                       <p className="text-sm font-medium text-slate-700">{selectedAgent.type}</p>
                     </div>
                   </div>
                   {selectedAgent.currentTask && (
                     <div className="bg-slate-50 rounded-xl p-4">
-                      <p className="text-xs text-slate-400 mb-1">Current Task</p>
+                      <p className="text-xs text-slate-400 mb-1">当前任务</p>
                       <p className="text-sm text-slate-700">{selectedAgent.currentTask}</p>
                     </div>
                   )}
@@ -284,14 +284,14 @@ export default function AgentsPage() {
                     <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3">
                       <Clock className="w-4 h-4 text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-400">Created</p>
+                        <p className="text-xs text-slate-400">创建时间</p>
                         <p className="text-sm text-slate-700">{selectedAgent.createdAt ? new Date(selectedAgent.createdAt).toLocaleString() : '-'}</p>
                       </div>
                     </div>
                     <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3">
                       <Activity className="w-4 h-4 text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-400">Updated</p>
+                        <p className="text-xs text-slate-400">更新时间</p>
                         <p className="text-sm text-slate-700">{selectedAgent.updatedAt ? new Date(selectedAgent.updatedAt).toLocaleString() : '-'}</p>
                       </div>
                     </div>
@@ -300,18 +300,18 @@ export default function AgentsPage() {
               )}
 
               <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                <button onClick={() => setDetailOpen(false)} className="btn-ghost">Close</button>
+                <button onClick={() => setDetailOpen(false)} className="btn-ghost">关闭</button>
                 {selectedAgent.status === 'running' ? (
                   <button onClick={() => handlePause(selectedAgent.id)} className="btn-secondary gap-2">
-                    <Pause className="w-4 h-4" /> Pause
+                    <Pause className="w-4 h-4" /> 暂停
                   </button>
                 ) : selectedAgent.status === 'paused' ? (
                   <button onClick={() => handleResume(selectedAgent.id)} className="btn-primary gap-2">
-                    <Play className="w-4 h-4" /> Resume
+                    <Play className="w-4 h-4" /> 恢复
                   </button>
                 ) : null}
                 <button onClick={() => handleKill(selectedAgent.id)} className="btn-danger gap-2">
-                  <Trash2 className="w-4 h-4" /> Kill Agent
+                  <Trash2 className="w-4 h-4" /> 终止代理
                 </button>
               </div>
             </div>

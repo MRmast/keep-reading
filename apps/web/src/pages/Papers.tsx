@@ -55,13 +55,13 @@ export default function Papers() {
             <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-glow">
               <Library className="w-5 h-5 text-white" />
             </div>
-            Papers
+            论文
           </h2>
-          <p className="text-slate-500 mt-1">Browse and manage your research library.</p>
+          <p className="text-slate-500 mt-1">浏览并管理你的研究文库</p>
         </div>
         <Link to="/import" className="btn-primary gap-2">
           <Plus className="w-4 h-4" />
-          Import Papers
+          导入论文
         </Link>
       </div>
 
@@ -70,7 +70,7 @@ export default function Papers() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search papers..."
+            placeholder="搜索论文..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="input pl-10"
@@ -81,9 +81,9 @@ export default function Papers() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="input w-40"
         >
-          <option value="all">All Status</option>
-          <option value="analyzed">Analyzed</option>
-          <option value="pending">Pending</option>
+          <option value="all">全部状态</option>
+          <option value="analyzed">已分析</option>
+          <option value="pending">待分析</option>
         </select>
       </div>
 
@@ -103,13 +103,13 @@ export default function Papers() {
       ) : filteredPapers.length === 0 ? (
         <div className="card p-16 empty-state">
           <BookOpen className="w-12 h-12 mb-3 text-slate-300" />
-          <p className="text-slate-500 mb-1">No papers found.</p>
+          <p className="text-slate-500 mb-1">未找到论文</p>
           <p className="text-sm text-slate-400 mb-6">
-            Start by importing papers from arXiv or adding manually.
+            从 arXiv 导入论文或手动添加
           </p>
           <Link to="/import" className="btn-primary gap-2">
             <Plus className="w-4 h-4" />
-            Import Papers
+            导入论文
           </Link>
         </div>
       ) : (
@@ -146,7 +146,7 @@ function PaperCard({ paper }: { paper: PaperItem }) {
             ))}
             {paper.status === 'pending' && (
               <span className="badge-amber flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> Pending
+                <Sparkles className="w-3 h-3" /> 待分析
               </span>
             )}
           </div>
@@ -154,12 +154,12 @@ function PaperCard({ paper }: { paper: PaperItem }) {
           <div className="flex gap-4 text-sm">
             {paper.innovationScore !== undefined && (
               <span className="text-amber-600 font-medium">
-                Innovation: {paper.innovationScore.toFixed(1)}/10
+                创新性: {paper.innovationScore.toFixed(1)}/10
               </span>
             )}
             {paper.relevanceScore !== undefined && (
               <span className="text-emerald-600 font-medium">
-                Relevance: {paper.relevanceScore.toFixed(1)}/10
+                相关性: {paper.relevanceScore.toFixed(1)}/10
               </span>
             )}
           </div>
@@ -169,7 +169,7 @@ function PaperCard({ paper }: { paper: PaperItem }) {
           to={`/papers/${paper.id}`}
           className="btn-secondary shrink-0 self-center"
         >
-          View <ArrowRight className="w-4 h-4" />
+          查看 <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </div>

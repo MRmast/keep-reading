@@ -120,9 +120,9 @@ export default function MemoryPage() {
             <div className="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center shadow-glow">
               <Brain className="w-5 h-5 text-white" />
             </div>
-            Memory System
+            记忆系统
           </h2>
-          <p className="text-slate-500 mt-1">Inspect and manage AI memory subsystems.</p>
+          <p className="text-slate-500 mt-1">查看并管理 AI 记忆子系统。</p>
         </div>
         <button
           onClick={handleCompress}
@@ -134,7 +134,7 @@ export default function MemoryPage() {
           ) : (
             <Minimize2 className="w-4 h-4" />
           )}
-          Compress Memory
+          压缩记忆
         </button>
       </div>
 
@@ -142,7 +142,7 @@ export default function MemoryPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <MemoryCard
           icon={<Zap className="w-5 h-5 text-amber-600" />}
-          label="Short-term Memory"
+          label="短期记忆"
           value={shortTerm?.entries ?? 0}
           max={shortTerm?.maxEntries ?? 50}
           color="amber"
@@ -150,7 +150,7 @@ export default function MemoryPage() {
         />
         <MemoryCard
           icon={<HardDrive className="w-5 h-5 text-emerald-600" />}
-          label="Long-term Memory"
+          label="长期记忆"
           value={longTerm?.totalMemories ?? 0}
           max={100}
           color="emerald"
@@ -158,7 +158,7 @@ export default function MemoryPage() {
         />
         <MemoryCard
           icon={<Database className="w-5 h-5 text-blue-600" />}
-          label="RAG Documents"
+          label="RAG 文档"
           value={rag?.totalDocuments ?? 0}
           max={200}
           color="blue"
@@ -171,14 +171,14 @@ export default function MemoryPage() {
         <div className="card p-6">
           <h3 className="section-title flex items-center gap-2 mb-4">
             <Database className="w-5 h-5 text-primary-600" />
-            RAG Search
+            RAG 搜索
           </h3>
           <div className="flex gap-2 mb-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search memory documents..."
+                placeholder="搜索记忆文档..."
                 value={ragQuery}
                 onChange={(e) => setRagQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleRagSearch()}
@@ -197,7 +197,7 @@ export default function MemoryPage() {
           {ragResults.length > 0 && (
             <div className="space-y-3 max-h-[400px] overflow-y-auto">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-slate-400">{ragResults.length} results</span>
+                <span className="text-xs text-slate-400">{ragResults.length} 个结果</span>
                 <button onClick={() => setRagResults([])} className="btn-ghost p-1">
                   <X className="w-3 h-3" />
                 </button>
@@ -207,7 +207,7 @@ export default function MemoryPage() {
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-mono text-slate-500 truncate max-w-[200px]">{r.document}</span>
                     {r.score !== undefined && (
-                      <span className="badge-blue text-[10px]">Score: {r.score.toFixed(3)}</span>
+                      <span className="badge-blue text-[10px]">得分：{r.score.toFixed(3)}</span>
                     )}
                   </div>
                   <p className="text-sm text-slate-700 line-clamp-3">{r.content}</p>
@@ -221,7 +221,7 @@ export default function MemoryPage() {
         <div className="card p-6">
           <h3 className="section-title flex items-center gap-2 mb-4">
             <HardDrive className="w-5 h-5 text-emerald-600" />
-            Long-term Memories
+            长期记忆
           </h3>
           {ltmLoading ? (
             <div className="flex items-center justify-center py-12">
@@ -230,11 +230,11 @@ export default function MemoryPage() {
           ) : ltm.length === 0 ? (
             <div className="empty-state py-12">
               <Brain className="w-10 h-10 mb-2 text-slate-300" />
-              <p className="text-sm text-slate-500">No long-term memories yet.</p>
+              <p className="text-sm text-slate-500">暂无长期记忆。</p>
             </div>
           ) : (
             <div className="space-y-3 max-h-[400px] overflow-y-auto">
-              <p className="text-xs text-slate-400 mb-2">{ltm.length} memories stored</p>
+              <p className="text-xs text-slate-400 mb-2">{ltm.length} 条记忆已存储</p>
               {ltm.map((m) => (
                 <div key={m.id} className="bg-slate-50 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">

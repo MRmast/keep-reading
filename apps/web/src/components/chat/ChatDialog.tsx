@@ -57,7 +57,7 @@ export default function ChatDialog({ paperId, paperTitle, onClose }: ChatDialogP
     } catch (error: any) {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: `Error: ${error.response?.data?.error || error.message}` },
+        { role: 'assistant', content: `错误：${error.response?.data?.error || error.message}` },
       ]);
     } finally {
       setLoading(false);
@@ -81,7 +81,7 @@ export default function ChatDialog({ paperId, paperTitle, onClose }: ChatDialogP
               <Bot className="w-5 h-5 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900">Paper Assistant</h3>
+              <h3 className="font-semibold text-slate-900">论文助手</h3>
               <p className="text-xs text-slate-500 truncate max-w-[300px]">{paperTitle}</p>
             </div>
           </div>
@@ -97,8 +97,8 @@ export default function ChatDialog({ paperId, paperTitle, onClose }: ChatDialogP
               <div className="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center mb-4">
                 <Bot className="w-7 h-7 text-purple-300" />
               </div>
-              <p className="text-slate-600 font-medium">Ask me anything about this paper!</p>
-              <p className="text-sm mt-1">I know the full content and can analyze details for you.</p>
+              <p className="text-slate-600 font-medium">关于这篇论文，问我任何问题！</p>
+              <p className="text-sm mt-1">我了解论文的全部内容，可以为你分析细节。</p>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -126,7 +126,7 @@ export default function ChatDialog({ paperId, paperTitle, onClose }: ChatDialogP
               </div>
               <div className="bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
-                <span className="text-sm text-slate-500">Thinking...</span>
+                <span className="text-sm text-slate-500">思考中...</span>
               </div>
             </div>
           )}
@@ -140,7 +140,7 @@ export default function ChatDialog({ paperId, paperTitle, onClose }: ChatDialogP
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about methodology, results, implications..."
+              placeholder="询问方法论、结果、意义..."
               className="textarea pr-12 py-3.5 max-h-32 min-h-[52px]"
               rows={1}
               style={{ resize: 'none' }}

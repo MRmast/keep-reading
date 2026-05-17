@@ -84,7 +84,7 @@ export default function TasksPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this task?')) return;
+    if (!confirm('确定删除此任务？')) return;
     try {
       await deleteTask(id);
       await loadTasks();
@@ -149,13 +149,13 @@ export default function TasksPage() {
             <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-glow">
               <ListTodo className="w-5 h-5 text-white" />
             </div>
-            Tasks
+            任务
           </h2>
-          <p className="text-slate-500 mt-1">Manage research tasks and agent assignments.</p>
+          <p className="text-slate-500 mt-1">管理研究任务和代理分配。</p>
         </div>
         <button onClick={() => setShowCreateModal(true)} className="btn-primary gap-2">
           <Plus className="w-4 h-4" />
-          New Task
+          新建任务
         </button>
       </div>
 
@@ -171,7 +171,7 @@ export default function TasksPage() {
                 : 'bg-white text-slate-600 border border-slate-200 hover:border-primary-300 hover:text-primary-700'
             }`}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {f === 'all' ? '全部' : f === 'pending' ? '待处理' : f === 'running' ? '运行中' : f === 'completed' ? '已完成' : '失败'}
             <span className={`ml-1.5 text-xs ${filter === f ? 'text-primary-200' : 'text-slate-400'}`}>
               {f === 'all' ? tasks.length : tasks.filter((t) => t.status === f).length}
             </span>
@@ -188,7 +188,7 @@ export default function TasksPage() {
         ) : filteredTasks.length === 0 ? (
           <div className="empty-state py-16">
             <ListTodo className="w-12 h-12 mb-3 text-slate-300" />
-            <p className="text-slate-500">No tasks found.</p>
+            <p className="text-slate-500">暂无任务。</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -225,7 +225,7 @@ export default function TasksPage() {
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDelete(task.id); }}
                     className="p-1.5 rounded-lg hover:bg-red-50 text-slate-300 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Delete"
+                    title="删除"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -242,46 +242,46 @@ export default function TasksPage() {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md animate-slide-up">
             <div className="p-6">
-              <h3 className="section-title mb-4">New Task</h3>
+              <h3 className="section-title mb-4">新建任务</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Title</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">标题</label>
                   <input
                     type="text"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     className="input"
-                    placeholder="e.g., Analyze new transformer paper"
+                    placeholder="例如：分析新的 Transformer 论文"
                     autoFocus
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">描述</label>
                   <textarea
                     value={formDesc}
                     onChange={(e) => setFormDesc(e.target.value)}
                     className="textarea"
                     rows={3}
-                    placeholder="Optional details"
+                    placeholder="可选详细描述"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Agent Type</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">代理类型</label>
                     <select
                       value={formAgent}
                       onChange={(e) => setFormAgent(e.target.value)}
                       className="input"
                     >
-                      <option value="analyzer">Analyzer</option>
-                      <option value="crawler">Crawler</option>
-                      <option value="reviewer">Reviewer</option>
-                      <option value="translator">Translator</option>
-                      <option value="summarizer">Summarizer</option>
+                      <option value="analyzer">分析器</option>
+                      <option value="crawler">爬虫</option>
+                      <option value="reviewer">审阅器</option>
+                      <option value="translator">翻译器</option>
+                      <option value="summarizer">摘要器</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Priority (1-10)</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">优先级 (1-10)</label>
                     <input
                       type="number"
                       min={1}
@@ -294,9 +294,9 @@ export default function TasksPage() {
                 </div>
               </div>
               <div className="flex items-center justify-end gap-3 mt-6">
-                <button onClick={() => setShowCreateModal(false)} className="btn-ghost">Cancel</button>
+                <button onClick={() => setShowCreateModal(false)} className="btn-ghost">取消</button>
                 <button onClick={handleCreate} disabled={formLoading || !formTitle.trim()} className="btn-primary">
-                  {formLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create Task'}
+                  {formLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : '创建任务'}
                 </button>
               </div>
             </div>
@@ -332,7 +332,7 @@ export default function TasksPage() {
                 <div className="space-y-4">
                   {detailTask.description && (
                     <div className="bg-slate-50 rounded-xl p-4">
-                      <p className="text-xs text-slate-400 mb-1">Description</p>
+                      <p className="text-xs text-slate-400 mb-1">描述</p>
                       <p className="text-sm text-slate-700">{detailTask.description}</p>
                     </div>
                   )}
@@ -342,7 +342,7 @@ export default function TasksPage() {
                       <p className="text-sm font-mono text-slate-700 truncate">{detailTask.id}</p>
                     </div>
                     <div className="bg-slate-50 rounded-xl p-4">
-                      <p className="text-xs text-slate-400 mb-1">Agent Type</p>
+                      <p className="text-xs text-slate-400 mb-1">代理类型</p>
                       <p className="text-sm font-medium text-slate-700">{detailTask.agentType || '-'}</p>
                     </div>
                   </div>
@@ -350,7 +350,7 @@ export default function TasksPage() {
                     <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3">
                       <Clock className="w-4 h-4 text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-400">Created</p>
+                        <p className="text-xs text-slate-400">创建时间</p>
                         <p className="text-sm text-slate-700">{detailTask.createdAt ? new Date(detailTask.createdAt).toLocaleString() : '-'}</p>
                       </div>
                     </div>
@@ -358,7 +358,7 @@ export default function TasksPage() {
                       <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3">
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                         <div>
-                          <p className="text-xs text-slate-400">Completed</p>
+                          <p className="text-xs text-slate-400">完成时间</p>
                           <p className="text-sm text-slate-700">{new Date(detailTask.completedAt).toLocaleString()}</p>
                         </div>
                       </div>
@@ -368,9 +368,9 @@ export default function TasksPage() {
               )}
 
               <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                <button onClick={() => setShowDetail(false)} className="btn-ghost">Close</button>
+                <button onClick={() => setShowDetail(false)} className="btn-ghost">关闭</button>
                 <button onClick={() => handleDelete(detailTask.id)} className="btn-danger gap-2">
-                  <Trash2 className="w-4 h-4" /> Delete
+                  <Trash2 className="w-4 h-4" /> 删除
                 </button>
               </div>
             </div>

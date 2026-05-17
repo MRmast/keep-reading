@@ -72,7 +72,7 @@ export default function ChatPage() {
       const reply: ChatMessage = {
         id: `reply-${Date.now()}`,
         role: 'assistant',
-        content: data.reply || data.response || data.content || 'No response',
+        content: data.reply || data.response || data.content || '无响应',
         paperId: data.paperId,
         paperTitle: data.paperTitle,
       };
@@ -83,7 +83,7 @@ export default function ChatPage() {
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
-          content: `Error: ${e.response?.data?.error || e.message || 'Failed to send message'}`,
+          content: `错误：${e.response?.data?.error || e.message || '发送消息失败'}`,
         },
       ]);
     } finally {
@@ -92,7 +92,7 @@ export default function ChatPage() {
   };
 
   const handleClear = async () => {
-    if (!confirm('Clear all chat history?')) return;
+    if (!confirm('确定清空所有对话历史？')) return;
     try {
       await clearChatHistory();
       setMessages([]);
@@ -117,14 +117,14 @@ export default function ChatPage() {
             <MessageSquare className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="page-title text-xl">AI Chat</h2>
-            <p className="text-xs text-slate-500">Talk about your research with AI</p>
+            <h2 className="page-title text-xl">AI 对话</h2>
+            <p className="text-xs text-slate-500">与 AI 讨论你的研究</p>
           </div>
         </div>
         {messages.length > 0 && (
           <button onClick={handleClear} className="btn-ghost gap-2 text-red-500 hover:text-red-600 hover:bg-red-50">
             <Trash2 className="w-4 h-4" />
-            Clear
+            清空
           </button>
         )}
       </div>
@@ -140,12 +140,12 @@ export default function ChatPage() {
             <div className="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center mb-4">
               <Bot className="w-8 h-8 text-purple-600" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-700 mb-1">Start a conversation</h3>
+            <h3 className="text-lg font-semibold text-slate-700 mb-1">开始对话</h3>
             <p className="text-sm text-slate-500 mb-6 max-w-sm text-center">
-              Ask questions about papers, request summaries, or discuss research topics.
+              询问论文相关问题、请求摘要或讨论研究主题。
             </p>
             <div className="flex flex-wrap gap-2 max-w-lg justify-center">
-              {['Summarize the latest transformer papers', 'Compare CNN vs ViT architectures', 'Explain attention mechanisms'].map((q) => (
+              {['总结最新的 Transformer 论文', '比较 CNN 与 ViT 架构', '解释注意力机制'].map((q) => (
                 <button
                   key={q}
                   onClick={() => { setInput(q); }}
@@ -183,7 +183,7 @@ export default function ChatPage() {
                   {msg.paperId && msg.paperId !== 'general' && (
                     <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
                       <BookOpen className="w-3 h-3" />
-                      <span>About: {msg.paperTitle || msg.paperId}</span>
+                      <span>关于：{msg.paperTitle || msg.paperId}</span>
                     </div>
                   )}
                 </div>
@@ -197,7 +197,7 @@ export default function ChatPage() {
                 <div className="bg-white border border-slate-200/80 rounded-2xl px-5 py-3 shadow-sm">
                   <div className="flex items-center gap-2 text-sm text-slate-500">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Thinking...
+                    思考中...
                   </div>
                 </div>
               </div>
@@ -214,7 +214,7 @@ export default function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask anything about your research..."
+            placeholder="询问关于你的研究的任何问题..."
             rows={1}
             className="textarea pr-14 py-3.5 max-h-40 min-h-[52px]"
             style={{ resize: 'none' }}
@@ -233,7 +233,7 @@ export default function ChatPage() {
           </button>
         </div>
         <p className="text-center text-[11px] text-slate-400 mt-2">
-          Press Enter to send, Shift+Enter for new line
+          按 Enter 发送，Shift+Enter 换行
         </p>
       </div>
     </div>

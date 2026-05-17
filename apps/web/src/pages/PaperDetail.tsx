@@ -272,7 +272,7 @@ export default function PaperDetail() {
   if (!paper) {
     return (
       <div className="p-8 text-center">
-        <p className="text-slate-500">Paper not found.</p>
+        <p className="text-slate-500">未找到论文。</p>
       </div>
     );
   }
@@ -284,7 +284,7 @@ export default function PaperDetail() {
         to="/papers"
         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-4 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Papers
+        <ArrowLeft className="w-4 h-4" /> 返回论文列表
       </Link>
 
       {/* Title */}
@@ -302,23 +302,23 @@ export default function PaperDetail() {
             className="btn-primary gap-2"
           >
             {analyzing ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing...</>
+              <><Loader2 className="w-4 h-4 animate-spin" /> 分析中...</>
             ) : (
-              <><Sparkles className="w-4 h-4" /> Analyze</>
+              <><Sparkles className="w-4 h-4" /> 分析</>
             )}
           </button>
         )}
         <button onClick={() => setShowChat(true)} className="btn-secondary gap-2">
-          <MessageCircle className="w-4 h-4" /> Chat
+          <MessageCircle className="w-4 h-4" /> 对话
         </button>
         <button onClick={openCompareModal} disabled={actionLoading === 'compare'} className="btn-secondary gap-2">
-          <GitCompare className="w-4 h-4" /> Compare
+          <GitCompare className="w-4 h-4" /> 对比
         </button>
         <button onClick={handleRecommend} disabled={actionLoading === 'recommend'} className="btn-secondary gap-2">
-          <BarChart3 className="w-4 h-4" /> Recommend
+          <BarChart3 className="w-4 h-4" /> 推荐
         </button>
         <button onClick={handleCitation} disabled={actionLoading === 'citation'} className="btn-secondary gap-2">
-          <Quote className="w-4 h-4" /> Citation
+          <Quote className="w-4 h-4" /> 引用
         </button>
       </div>
 
@@ -326,10 +326,10 @@ export default function PaperDetail() {
       {(paper.innovationScore !== undefined || paper.relevanceScore !== undefined) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
           {paper.innovationScore !== undefined && (
-            <ScoreCard title="Innovation" score={paper.innovationScore} icon={<Lightbulb className="w-5 h-5 text-amber-600" />} color="amber" />
+            <ScoreCard title="创新性" score={paper.innovationScore} icon={<Lightbulb className="w-5 h-5 text-amber-600" />} color="amber" />
           )}
           {paper.relevanceScore !== undefined && (
-            <ScoreCard title="Relevance" score={paper.relevanceScore} icon={<Target className="w-5 h-5 text-emerald-600" />} color="emerald" />
+            <ScoreCard title="相关性" score={paper.relevanceScore} icon={<Target className="w-5 h-5 text-emerald-600" />} color="emerald" />
           )}
         </div>
       )}
@@ -343,7 +343,7 @@ export default function PaperDetail() {
           <span key={tag} className="badge-gray">{tag}</span>
         ))}
         {paper.status === 'pending' && (
-          <span className="badge-amber">Pending Analysis</span>
+          <span className="badge-amber">待分析</span>
         )}
       </div>
 
@@ -353,7 +353,7 @@ export default function PaperDetail() {
           {/* Abstract */}
           <section className="card p-6">
             <h2 className="section-title flex items-center gap-2 mb-3">
-              <BookOpen className="w-5 h-5 text-primary-600" /> Abstract
+              <BookOpen className="w-5 h-5 text-primary-600" /> 摘要
             </h2>
             <p className="text-slate-700 leading-relaxed">{paper.abstract}</p>
           </section>
@@ -362,12 +362,12 @@ export default function PaperDetail() {
           {paper.analysis && (
             <div className="space-y-6">
               {paper.analysis.summary && (
-                <AnalysisSection title="Summary" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
+                <AnalysisSection title="总结" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
                   <p className="text-slate-700 leading-relaxed">{paper.analysis.summary}</p>
                 </AnalysisSection>
               )}
               {paper.analysis.innovationPoints && paper.analysis.innovationPoints.length > 0 && (
-                <AnalysisSection title="Innovation Points" icon={<Lightbulb className="w-5 h-5 text-amber-600" />} accent="amber">
+                <AnalysisSection title="创新点" icon={<Lightbulb className="w-5 h-5 text-amber-600" />} accent="amber">
                   <ul className="space-y-2">
                     {paper.analysis.innovationPoints.map((point, i) => (
                       <li key={i} className="flex gap-3">
@@ -379,7 +379,7 @@ export default function PaperDetail() {
                 </AnalysisSection>
               )}
               {paper.analysis.keyPoints && paper.analysis.keyPoints.length > 0 && (
-                <AnalysisSection title="Key Points" icon={<TrendingUp className="w-5 h-5 text-primary-600" />}>
+                <AnalysisSection title="要点" icon={<TrendingUp className="w-5 h-5 text-primary-600" />}>
                   <ul className="space-y-2">
                     {paper.analysis.keyPoints.map((point, i) => (
                       <li key={i} className="flex gap-3">
@@ -391,22 +391,22 @@ export default function PaperDetail() {
                 </AnalysisSection>
               )}
               {paper.analysis.relevanceAnalysis && (
-                <AnalysisSection title="Relevance" icon={<Target className="w-5 h-5 text-emerald-600" />} accent="emerald">
+                <AnalysisSection title="相关性分析" icon={<Target className="w-5 h-5 text-emerald-600" />} accent="emerald">
                   <p className="text-slate-700 leading-relaxed">{paper.analysis.relevanceAnalysis}</p>
                 </AnalysisSection>
               )}
               {paper.analysis.referenceValue && (
-                <AnalysisSection title="Reference Value" icon={<Sparkles className="w-5 h-5 text-purple-600" />} accent="purple">
+                <AnalysisSection title="参考价值" icon={<Sparkles className="w-5 h-5 text-purple-600" />} accent="purple">
                   <p className="text-slate-700 leading-relaxed">{paper.analysis.referenceValue}</p>
                 </AnalysisSection>
               )}
               {paper.analysis.methodology && (
-                <AnalysisSection title="Methodology" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
+                <AnalysisSection title="方法论" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
                   <p className="text-slate-700 leading-relaxed">{paper.analysis.methodology}</p>
                 </AnalysisSection>
               )}
               {paper.analysis.conclusion && (
-                <AnalysisSection title="Conclusion" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
+                <AnalysisSection title="结论" icon={<BookOpen className="w-5 h-5 text-primary-600" />}>
                   <p className="text-slate-700 leading-relaxed">{paper.analysis.conclusion}</p>
                 </AnalysisSection>
               )}
@@ -417,7 +417,7 @@ export default function PaperDetail() {
           {compareResults && (
             <section className="card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="section-title flex items-center gap-2"><GitCompare className="w-5 h-5 text-primary-600" />Comparison</h3>
+                <h3 className="section-title flex items-center gap-2"><GitCompare className="w-5 h-5 text-primary-600" />对比结果</h3>
                 <button onClick={() => setCompareResults(null)} className="btn-ghost p-2"><Trash2 className="w-4 h-4" /></button>
               </div>
               <pre className="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl overflow-auto max-h-80 whitespace-pre-wrap">{JSON.stringify(compareResults, null, 2)}</pre>
@@ -428,7 +428,7 @@ export default function PaperDetail() {
           {recommendResults && (
             <section className="card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="section-title flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary-600" />Recommendations</h3>
+                <h3 className="section-title flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary-600" />推荐结果</h3>
                 <button onClick={() => setRecommendResults(null)} className="btn-ghost p-2"><Trash2 className="w-4 h-4" /></button>
               </div>
               <pre className="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl overflow-auto max-h-80 whitespace-pre-wrap">{JSON.stringify(recommendResults, null, 2)}</pre>
@@ -439,7 +439,7 @@ export default function PaperDetail() {
           {citation && (
             <section className="card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="section-title flex items-center gap-2"><Quote className="w-5 h-5 text-primary-600" />Citation</h3>
+                <h3 className="section-title flex items-center gap-2"><Quote className="w-5 h-5 text-primary-600" />引用</h3>
                 <button onClick={() => setCitation('')} className="btn-ghost p-2"><Trash2 className="w-4 h-4" /></button>
               </div>
               <p className="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl font-mono whitespace-pre-wrap">{citation}</p>
@@ -452,11 +452,11 @@ export default function PaperDetail() {
           {/* Reading Progress */}
           <div className="card p-6">
             <h3 className="section-title flex items-center gap-2 mb-4">
-              <BookMarked className="w-5 h-5 text-primary-600" /> Reading Progress
+              <BookMarked className="w-5 h-5 text-primary-600" /> 阅读进度
             </h3>
             <div className="mb-4">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-sm text-slate-600">Progress</span>
+                <span className="text-sm text-slate-600">进度</span>
                 <span className="text-sm font-semibold text-slate-900">{pct}%</span>
               </div>
               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -465,7 +465,7 @@ export default function PaperDetail() {
             </div>
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
-                <label className="block text-xs text-slate-500 mb-1">Current Page</label>
+                <label className="block text-xs text-slate-500 mb-1">当前页</label>
                 <input
                   type="number"
                   min={0}
@@ -475,7 +475,7 @@ export default function PaperDetail() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-500 mb-1">Total Pages</label>
+                <label className="block text-xs text-slate-500 mb-1">总页数</label>
                 <input
                   type="number"
                   min={1}
@@ -487,9 +487,9 @@ export default function PaperDetail() {
             </div>
             <button onClick={handleSaveProgress} disabled={progressSaving} className="btn-primary w-full gap-2">
               {progressSaving ? (
-                <><CheckCircle2 className="w-4 h-4" /> Saved</>
+                <><CheckCircle2 className="w-4 h-4" /> 已保存</>
               ) : (
-                <><Save className="w-4 h-4" /> Save Progress</>
+                <><Save className="w-4 h-4" /> 保存进度</>
               )}
             </button>
           </div>
@@ -497,13 +497,13 @@ export default function PaperDetail() {
           {/* Notes */}
           <div className="card p-6">
             <h3 className="section-title flex items-center gap-2 mb-4">
-              <StickyNote className="w-5 h-5 text-amber-600" /> Notes ({notes.length})
+              <StickyNote className="w-5 h-5 text-amber-600" /> 笔记 ({notes.length})
             </h3>
             <div className="space-y-3 mb-4">
               {notesLoading ? (
                 <div className="skeleton h-16 w-full" />
               ) : notes.length === 0 ? (
-                <p className="text-sm text-slate-400 py-2">No notes yet.</p>
+                <p className="text-sm text-slate-400 py-2">暂无笔记。</p>
               ) : (
                 notes.map((note) => (
                   <div key={note.id} className="bg-slate-50 rounded-xl p-3 group">
@@ -524,7 +524,7 @@ export default function PaperDetail() {
               <textarea
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
-                placeholder="Add a note..."
+                placeholder="添加笔记..."
                 className="textarea flex-1 text-sm min-h-[60px]"
                 rows={2}
               />
@@ -537,13 +537,13 @@ export default function PaperDetail() {
           {/* Highlights */}
           <div className="card p-6">
             <h3 className="section-title flex items-center gap-2 mb-4">
-              <Highlighter className="w-5 h-5 text-purple-600" /> Highlights ({highlights.length})
+              <Highlighter className="w-5 h-5 text-purple-600" /> 高亮 ({highlights.length})
             </h3>
             <div className="space-y-3 mb-4 max-h-[300px] overflow-y-auto">
               {highlightsLoading ? (
                 <div className="skeleton h-16 w-full" />
               ) : highlights.length === 0 ? (
-                <p className="text-sm text-slate-400 py-2">No highlights yet.</p>
+                <p className="text-sm text-slate-400 py-2">暂无高亮。</p>
               ) : (
                 highlights.map((hl) => (
                   <div key={hl.id} className="bg-purple-50/50 border border-purple-100 rounded-xl p-3 group">
@@ -565,7 +565,7 @@ export default function PaperDetail() {
               <textarea
                 value={newHighlight}
                 onChange={(e) => setNewHighlight(e.target.value)}
-                placeholder="Highlight text..."
+                placeholder="高亮文本..."
                 className="textarea text-sm min-h-[50px]"
                 rows={2}
               />
@@ -574,7 +574,7 @@ export default function PaperDetail() {
                   type="text"
                   value={highlightNote}
                   onChange={(e) => setHighlightNote(e.target.value)}
-                  placeholder="Optional note..."
+                  placeholder="可选备注..."
                   className="input flex-1 text-sm"
                 />
                 <button onClick={handleAddHighlight} disabled={!newHighlight.trim()} className="btn-primary">
@@ -596,7 +596,7 @@ export default function PaperDetail() {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[70vh] flex flex-col animate-slide-up">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="section-title">Select Paper to Compare</h3>
+              <h3 className="section-title">选择要对比的论文</h3>
               <button onClick={() => setShowCompareModal(false)} className="btn-ghost p-2">
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -604,7 +604,7 @@ export default function PaperDetail() {
             <div className="p-4 border-b border-slate-100">
               <input
                 type="text"
-                placeholder="Search papers..."
+                placeholder="搜索论文..."
                 value={compareSearch}
                 onChange={(e) => setCompareSearch(e.target.value)}
                 className="input"
@@ -615,7 +615,7 @@ export default function PaperDetail() {
               {filteredComparePapers.length === 0 ? (
                 <div className="py-12 text-center text-slate-400">
                   <BookOpen className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-                  <p className="text-sm">No other papers found.</p>
+                  <p className="text-sm">未找到其他论文。</p>
                 </div>
               ) : (
                 <div className="space-y-1">

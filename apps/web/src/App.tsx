@@ -24,15 +24,15 @@ import TasksPage from './pages/Tasks';
 import MemoryPage from './pages/Memory';
 
 const navItems = [
-  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/papers', label: 'Papers', icon: Library },
-  { path: '/collections', label: 'Collections', icon: FolderHeart },
-  { path: '/chat', label: 'Chat', icon: MessageSquare },
-  { path: '/import', label: 'Import', icon: Upload },
-  { path: '/agents', label: 'Agents', icon: Cpu },
-  { path: '/tasks', label: 'Tasks', icon: ListTodo },
-  { path: '/memory', label: 'Memory', icon: Brain },
-  { path: '/settings', label: 'Settings', icon: Settings },
+  { path: '/', label: '概览', icon: LayoutDashboard },
+  { path: '/papers', label: '论文', icon: Library },
+  { path: '/collections', label: '合集', icon: FolderHeart },
+  { path: '/chat', label: '对话', icon: MessageSquare },
+  { path: '/import', label: '导入', icon: Upload },
+  { path: '/agents', label: '代理', icon: Cpu },
+  { path: '/tasks', label: '任务', icon: ListTodo },
+  { path: '/memory', label: '记忆', icon: Brain },
+  { path: '/settings', label: '设置', icon: Settings },
 ];
 
 function Sidebar() {
@@ -48,7 +48,7 @@ function Sidebar() {
           </div>
           <div>
             <h1 className="text-base font-bold text-slate-900 leading-tight">Keep Reading</h1>
-            <p className="text-[11px] text-slate-400 font-medium">AI Research Assistant</p>
+            <p className="text-[11px] text-slate-400 font-medium">AI 论文阅读助手</p>
           </div>
         </Link>
       </div>
@@ -88,10 +88,10 @@ function Sidebar() {
             <Cpu className="w-4 h-4 text-primary-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-slate-700 truncate">Agent System</p>
+            <p className="text-xs font-medium text-slate-700 truncate">Agent 系统</p>
             <p className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft"></span>
-              Online
+              在线
             </p>
           </div>
         </div>

@@ -41,9 +41,9 @@ export default function SettingsPage() {
             <div className="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center shadow-glow">
               <Settings className="w-5 h-5 text-white" />
             </div>
-            Settings
+            设置
           </h2>
-          <p className="text-slate-500 mt-1">Configure your research assistant preferences.</p>
+          <p className="text-slate-500 mt-1">配置你的研究助手偏好。</p>
         </div>
       </div>
 
@@ -52,49 +52,48 @@ export default function SettingsPage() {
         <div className="card p-6">
           <h3 className="section-title flex items-center gap-2 mb-5">
             <Brain className="w-5 h-5 text-primary-600" />
-            Memory System
+            记忆系统
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <MemoryCard
-              title="Short-term Memory"
-              description="Current conversation context stored in RAM. Auto-compresses every 10 conversation rounds."
+              title="短期记忆"
+              description="当前对话上下文存储在内存中。每 10 轮对话自动压缩。"
               icon={<Zap className="w-5 h-5 text-amber-600" />}
               color="amber"
             />
             <MemoryCard
-              title="Long-term Memory"
-              description="Persistent memories stored as HTML files. Compressed and archived periodically."
+              title="长期记忆"
+              description="以 HTML 文件持久化存储的记忆。定期压缩和归档。"
               icon={<HardDrive className="w-5 h-5 text-emerald-600" />}
               color="emerald"
             />
             <MemoryCard
-              title="RAG Knowledge Base"
-              description="All papers indexed with manual TF-IDF vectors for semantic search."
+              title="RAG 知识库"
+              description="所有论文通过手动 TF-IDF 向量索引，用于语义搜索。"
               icon={<Database className="w-5 h-5 text-blue-600" />}
               color="blue"
             />
           </div>
           <div className="mt-5 p-4 bg-slate-50 rounded-xl border border-slate-100">
             <p className="text-sm text-slate-600 leading-relaxed">
-              <strong className="text-slate-800">How it works:</strong> All memories are stored as HTML files (no Markdown).
-              Short-term memory auto-compresses into long-term memory every <strong>10 conversation rounds</strong>
-              (one round = user message + assistant reply), not by time.
-              RAG layer builds a TF-IDF vector index over all papers for retrieval.
+              <strong className="text-slate-800">工作原理：</strong>所有记忆都以 HTML 文件存储（非 Markdown）。
+              短期记忆每 <strong>10 轮对话</strong>自动压缩为长期记忆
+              （一轮 = 用户消息 + 助手回复），而非按时间。
+              RAG 层基于所有论文构建 TF-IDF 向量索引用于检索。
             </p>
           </div>
         </div>
 
         {/* Research Direction */}
         <div className="card p-6">
-          <h3 className="section-title mb-2">Research Direction</h3>
+          <h3 className="section-title mb-2">研究方向</h3>
           <p className="text-sm text-slate-500 mb-5">
-            Define your research interests so the AI can evaluate paper relevance
-            and suggest adaptations specifically for your work.
+            定义你的研究兴趣，以便 AI 可以评估论文相关性并针对你的工作提出适应性建议。
           </p>
           <textarea
             value={direction}
             onChange={(e) => setDirection(e.target.value)}
-            placeholder="e.g., Deep learning for medical image analysis, focusing on segmentation and federated learning..."
+            placeholder="例如：医学图像分析的深度学习，专注于分割和联邦学习..."
             className="textarea min-h-[120px]"
           />
           <div className="flex items-center gap-3 mt-4">
@@ -104,11 +103,11 @@ export default function SettingsPage() {
               className="btn-primary gap-2"
             >
               {saving ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</>
+                <><Loader2 className="w-4 h-4 animate-spin" /> 保存中...</>
               ) : saved ? (
-                <><CheckCircle2 className="w-4 h-4" /> Saved</>
+                <><CheckCircle2 className="w-4 h-4" /> 已保存</>
               ) : (
-                <><Save className="w-4 h-4" /> Save Direction</>
+                <><Save className="w-4 h-4" /> 保存方向</>
               )}
             </button>
           </div>

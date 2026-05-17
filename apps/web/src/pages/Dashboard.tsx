@@ -79,35 +79,35 @@ export default function Dashboard() {
     <div className="p-8 max-w-6xl mx-auto animate-fade-in">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
-        <p className="text-slate-500 mt-1">Overview of your research library and AI assistant.</p>
+        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">概览</h1>
+        <p className="text-slate-500 mt-1">研究文库与 AI 助手一览</p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
-          title="Total Papers"
+          title="论文总数"
           value={stats.totalPapers}
           icon={<FileText className="w-5 h-5 text-primary-600" />}
           color="primary"
           link="/papers"
         />
         <StatCard
-          title="Analyzed"
+          title="已分析"
           value={stats.analyzedPapers}
           icon={<Sparkles className="w-5 h-5 text-amber-600" />}
           color="amber"
           link="/papers"
         />
         <StatCard
-          title="Collections"
+          title="合集数"
           value={stats.totalCollections}
           icon={<FolderHeart className="w-5 h-5 text-purple-600" />}
           color="purple"
           link="/collections"
         />
         <StatCard
-          title="Active Agents"
+          title="活跃代理"
           value={stats.activeAgents}
           icon={<Zap className="w-5 h-5 text-emerald-600" />}
           color="emerald"
@@ -122,19 +122,19 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-5">
             <h3 className="section-title flex items-center gap-2">
               <Library className="w-5 h-5 text-primary-600" />
-              Recent Papers
+              最近论文
             </h3>
             <Link to="/papers" className="text-sm font-medium text-primary-600 hover:text-primary-700 flex items-center gap-1">
-              View all <ArrowRight className="w-4 h-4" />
+              查看全部 <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           {stats.recentPapers.length === 0 ? (
             <div className="empty-state py-12">
               <BookOpen className="w-12 h-12 mb-3 text-slate-300" />
-              <p className="text-slate-500">No papers yet.</p>
+              <p className="text-slate-500">暂无论文</p>
               <Link to="/import" className="btn-primary mt-4">
-                <Download className="w-4 h-4" /> Import Papers
+                <Download className="w-4 h-4" /> 导入论文
               </Link>
             </div>
           ) : (
@@ -155,9 +155,9 @@ export default function Dashboard() {
                     <p className="text-sm text-slate-500 mt-0.5 truncate">{paper.authors?.join(', ')}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {paper.status === 'analyzed' ? (
-                        <span className="badge-green">Analyzed</span>
+                        <span className="badge-green">已分析</span>
                       ) : (
-                        <span className="badge-amber">Pending</span>
+                        <span className="badge-amber">待分析</span>
                       )}
                       {paper.topics?.slice(0, 2).map((t: string) => (
                         <span key={t} className="badge-blue">{t}</span>
@@ -177,25 +177,25 @@ export default function Dashboard() {
           <div className="card p-6">
             <h3 className="section-title flex items-center gap-2 mb-4">
               <Brain className="w-5 h-5 text-primary-600" />
-              Memory System
+              记忆系统
             </h3>
             <div className="space-y-4">
               <MemoryBar
-                label="Short-term"
+                label="短期记忆"
                 value={stats.memoryStats?.shortTerm?.entries || 0}
                 max={50}
                 icon={<Zap className="w-4 h-4 text-amber-500" />}
                 color="amber"
               />
               <MemoryBar
-                label="Long-term"
+                label="长期记忆"
                 value={stats.memoryStats?.longTerm?.totalMemories || 0}
                 max={100}
                 icon={<HardDrive className="w-4 h-4 text-emerald-500" />}
                 color="emerald"
               />
               <MemoryBar
-                label="RAG Index"
+                label="RAG 索引"
                 value={stats.memoryStats?.rag?.totalDocuments || 0}
                 max={200}
                 icon={<Database className="w-4 h-4 text-blue-500" />}
@@ -206,15 +206,15 @@ export default function Dashboard() {
 
           {/* Quick Actions */}
           <div className="card p-6">
-            <h3 className="section-title mb-4">Quick Actions</h3>
+            <h3 className="section-title mb-4">快捷操作</h3>
             <div className="space-y-2">
               <Link to="/import" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group">
                 <div className="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center">
                   <TrendingUp className="w-4 h-4 text-primary-600" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-slate-900">Import Papers</p>
-                  <p className="text-xs text-slate-500">Crawl from arXiv</p>
+                  <p className="text-sm font-medium text-slate-900">导入论文</p>
+                  <p className="text-xs text-slate-500">从 arXiv 爬取</p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary-500" />
               </Link>
@@ -223,8 +223,8 @@ export default function Dashboard() {
                   <MessageSquare className="w-4 h-4 text-purple-600" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-slate-900">AI Chat</p>
-                  <p className="text-xs text-slate-500">Talk about papers</p>
+                  <p className="text-sm font-medium text-slate-900">AI 对话</p>
+                  <p className="text-xs text-slate-500">讨论论文内容</p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-purple-500" />
               </Link>

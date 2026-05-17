@@ -3,16 +3,16 @@ import { Download, Search, Loader2, FileText, CheckCircle, AlertCircle, BookOpen
 import { crawlPapers } from '../services/api';
 
 const CATEGORIES = [
-  { id: 'cs.AI', label: 'Artificial Intelligence' },
-  { id: 'cs.CV', label: 'Computer Vision' },
-  { id: 'cs.CL', label: 'Computation & Language (NLP)' },
-  { id: 'cs.LG', label: 'Machine Learning' },
-  { id: 'cs.IR', label: 'Information Retrieval' },
-  { id: 'cs.DB', label: 'Databases' },
-  { id: 'cs.SE', label: 'Software Engineering' },
-  { id: 'cs.DC', label: 'Distributed Computing' },
-  { id: 'cs.CR', label: 'Cryptography & Security' },
-  { id: 'cs.NE', label: 'Neural & Evolutionary Computing' },
+  { id: 'cs.AI', label: '人工智能' },
+  { id: 'cs.CV', label: '计算机视觉' },
+  { id: 'cs.CL', label: '计算与语言 (NLP)' },
+  { id: 'cs.LG', label: '机器学习' },
+  { id: 'cs.IR', label: '信息检索' },
+  { id: 'cs.DB', label: '数据库' },
+  { id: 'cs.SE', label: '软件工程' },
+  { id: 'cs.DC', label: '分布式计算' },
+  { id: 'cs.CR', label: '密码学与安全' },
+  { id: 'cs.NE', label: '神经与演化计算' },
 ];
 
 export default function ImportPage() {
@@ -31,7 +31,7 @@ export default function ImportPage() {
 
   const handleCrawl = async () => {
     if (selectedCategories.length === 0) {
-      setError('Please select at least one category');
+      setError('请至少选择一个分类');
       return;
     }
     setLoading(true);
@@ -45,7 +45,7 @@ export default function ImportPage() {
       });
       setResult(res.data);
     } catch (e: any) {
-      setError(e.response?.data?.error || e.message || 'Crawl failed');
+      setError(e.response?.data?.error || e.message || '爬取失败');
     } finally {
       setLoading(false);
     }
@@ -59,16 +59,16 @@ export default function ImportPage() {
             <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-glow">
               <Download className="w-5 h-5 text-white" />
             </div>
-            Import Papers
+            导入论文
           </h2>
-          <p className="text-slate-500 mt-1">Crawl papers from arXiv and import them into your library.</p>
+          <p className="text-slate-500 mt-1">从 arXiv 爬取论文并导入到你的文库。</p>
         </div>
       </div>
 
       <div className="card p-6 mb-6">
         <h3 className="section-title mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary-600" />
-          arXiv Categories
+          arXiv 分类
         </h3>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => {
@@ -93,21 +93,21 @@ export default function ImportPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="card p-6">
-          <label className="block text-sm font-medium text-slate-700 mb-2">Search Query (optional)</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">搜索关键词（可选）</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g., transformer, federated learning..."
+              placeholder="例如：transformer, federated learning..."
               className="input pl-10"
             />
           </div>
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium text-slate-700 mb-2">Limit</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">数量限制</label>
           <div className="flex items-center gap-4">
             <input
               type="range"
@@ -131,18 +131,18 @@ export default function ImportPage() {
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Crawling...
+              爬取中...
             </>
           ) : (
             <>
               <Download className="w-4 h-4" />
-              Start Crawling
+              开始爬取
             </>
           )}
         </button>
         {selectedCategories.length > 0 && (
           <span className="text-sm text-slate-500">
-            {selectedCategories.length} categor{selectedCategories.length === 1 ? 'y' : 'ies'} selected
+            已选 {selectedCategories.length} 个分类
           </span>
         )}
       </div>
@@ -159,7 +159,7 @@ export default function ImportPage() {
           <div className="flex items-center gap-3 mb-4">
             <CheckCircle className="w-6 h-6 text-emerald-600" />
             <h3 className="section-title">
-              Crawl Complete &mdash; {result.total || result.papers?.length || 0} papers found
+              爬取完成 &mdash; 找到 {result.total || result.papers?.length || 0} 篇论文
             </h3>
           </div>
 
@@ -181,7 +181,7 @@ export default function ImportPage() {
                       <span key={c} className="badge-gray">{c}</span>
                     ))}
                     {paper.local_pdf_path && (
-                      <span className="badge-green">PDF Downloaded</span>
+                      <span className="badge-green">PDF 已下载</span>
                     )}
                   </div>
                 </div>
