@@ -1,0 +1,37 @@
+services:
+  agent:
+    image: keep-reading-agent:latest
+    container_name: kr-agent
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=sqlite:///data/keep_reading.db
+      - PAPER_STORAGE_DIR=/app/papers
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL:-}
+      - LLM_FLASH_PROVIDER=${LLM_FLASH_PROVIDER:-}
+      - LLM_FLASH_MODEL=${LLM_FLASH_MODEL:-}
+      - LLM_DEEP_MODEL=${LLM_DEEP_MODEL:-}
+      - LLM_DEEP_API_KEY=${LLM_DEEP_API_KEY:-}
+      - MAX_WORKERS=${MAX_WORKERS:-4}
+    volumes:
+      - kr-data:/app/data
+      - kr-papers:/app/papers
+    restart: unless-stopped
+
+  web:
+    image: keep-reading-web:latest
+    container_name: kr-web
+    ports:
+      - "80:80"
+    depends_on:
+      - agent
+    restart: unless-stopped
+
+volumes:
+  kr-data:
+  kr-papers:

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keep Reading Agent — 架构设计</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+            line-height: 1.7;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 { font-size: 2.4rem; margin-bottom: 10px; color: #1a202c; }
+        h2 { font-size: 1.6rem; margin-top: 50px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #4299e1; color: #2b6cb0; }
+        h3 { font-size: 1.2rem; margin-top: 30px; margin-bottom: 12px; color: #2c5282; }
+        p { margin-bottom: 14px; }
+        ul, ol { margin-left: 24px; margin-bottom: 14px; }
+        li { margin-bottom: 6px; }
+        code {
+            background: #edf2f7; padding: 2px 8px; border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9em; color: #744210;
+        }
+        pre {
+            background: #2d3748; color: #e2e8f0; padding: 16px 20px;
+            border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+            font-size: 0.9rem; line-height: 1.5;
+        }
+        pre code { background: transparent; padding: 0; color: inherit; }
+
+        /* 架构分层图 */
+        .layer-stack {
+            display: flex; flex-direction: column; gap: 4px;
+            max-width: 700px; margin: 24px auto;
+        }
+        .layer {
+            padding: 14px 24px; border-radius: 8px;
+            font-weight: 600; font-size: 0.95rem;
+            position: relative;
+        }
+        .layer-interface { background: linear-gradient(90deg, #c6f6d5, #9ae6b4); color: #22543d; }
+        .layer-app { background: linear-gradient(90deg, #bee3f8, #90cdf4); color: #2a4365; }
+        .layer-domain { background: linear-gradient(90deg, #feebc8, #fbd38d); color: #744210; }
+        .layer-infra { background: linear-gradient(90deg, #e9d8fd, #d6bcfa); color: #553c9a; }
+        .layer-core { background: linear-gradient(90deg, #fed7d7, #fc8181); color: #742a2a; }
+        .layer-meta { background: linear-gradient(90deg, #e2e8f0, #cbd5e0); color: #2d3748; }
+
+        .arrow-down {
+            text-align: center; font-size: 1.4rem; color: #a0aec0; line-height: 1;
+            margin: 2px 0;
+        }
+
+        /* 流程图 */
+        .flow {
+            display: flex; flex-direction: column; gap: 0;
+            max-width: 800px; margin: 24px auto;
+        }
+        .flow-row {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            flex-wrap: wrap; padding: 8px 0;
+        }
+        .flow-box {
+            padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;
+            font-weight: 600; min-width: 140px; text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        .flow-box.http { background: #c6f6d5; color: #22543d; }
+        .flow-box.handler { background: #bee3f8; color: #2a4365; }
+        .flow-box.service { background: #fed7d7; color: #742a2a; }
+        .flow-box.agent { background: #e9d8fd; color: #553c9a; }
+        .flow-box.kernel { background: #feebc8; color: #744210; }
+        .flow-box.llm { background: #fed7e2; color: #702459; }
+        .flow-box.db { background: #e2e8f0; color: #2d3748; }
+        .flow-arrow { font-size: 1.5rem; color: #a0aec0; }
+        .flow-label {
+            text-align: center; font-size: 0.8rem; color: #718096;
+            margin-top: 2px; margin-bottom: 8px;
+        }
+
+        /* Agent 卡片 */
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px; margin: 24px 0;
+        }
+        .agent-card {
+            background: #fff; border-radius: 10px;
+            padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #4299e1;
+        }
+        .agent-card h4 { font-size: 1rem; margin-bottom: 6px; color: #2b6cb0; }
+        .agent-card p { font-size: 0.85rem; color: #4a5568; margin: 0; }
+        .agent-card.review { border-left-color: #ed8936; }
+        .agent-card.fail { border-left-color: #e53e3e; }
+
+        /* LLM 架构图 */
+        .llm-tree {
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+            margin: 24px 0;
+        }
+        .llm-node {
+            padding: 12px 28px; border-radius: 8px; font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .llm-primary { background: #4299e1; color: #fff; }
+        .llm-fallback { background: #63b3ed; color: #fff; }
+        .llm-flash { background: #48bb78; color: #fff; }
+        .llm-deep { background: #9f7aea; color: #fff; }
+        .llm-children {
+            display: flex; gap: 40px; align-items: flex-start;
+        }
+        .llm-branch {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .llm-vert { width: 2px; height: 20px; background: #cbd5e0; }
+        .llm-horiz { height: 2px; background: #cbd5e0; }
+
+        /* 记忆系统 */
+        .memory-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+            max-width: 800px; margin: 24px auto;
+        }
+        .mem-box {
+            background: #fff; border-radius: 10px; padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center;
+        }
+        .mem-box h4 { color: #2b6cb0; margin-bottom: 8px; font-size: 1rem; }
+        .mem-box p { font-size: 0.85rem; color: #4a5568; }
+        .mem-arrow {
+            text-align: center; font-size: 1.8rem; color: #a0aec0;
+            margin: 4px 0;
+        }
+
+        /* 目录树 */
+        .tree { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.9rem; margin: 16px 0; }
+        .tree-line { padding-left: 20px; color: #4a5568; }
+        .tree-folder { color: #2b6cb0; font-weight: 600; }
+        .tree-file { color: #744210; }
+
+        /* 决策表 */
+        table {
+            width: 100%; border-collapse: collapse; margin: 20px 0;
+            background: #fff; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #edf2f7; font-weight: 700; color: #2d3748; }
+        tr:last-child td { border-bottom: none; }
+
+        .badge {
+            display: inline-block; padding: 2px 10px; border-radius: 12px;
+            font-size: 0.75rem; font-weight: 700; margin-right: 6px;
+        }
+        .badge-green { background: #c6f6d5; color: #22543d; }
+        .badge-blue { background: #bee3f8; color: #2a4365; }
+        .badge-orange { background: #feebc8; color: #744210; }
+        .badge-red { background: #fed7d7; color: #742a2a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Keep Reading Agent — 架构设计</h1>
+        <p>面向学术论文阅读场景的 AI Agent 系统，采用 <strong>Clean Architecture / Ports &amp; Adapters</strong> 架构。</p>
+
+        <h2>一、架构分层</h2>
+        <div class="layer-stack">
+            <div class="layer layer-interface">interface / handlers — HTTP 薄适配层（解析请求、调用 Service、返回 Response）</div>
+            <div class="arrow-down">▼</div>
+            <div class="layer layer-app">
+                application / services — 业务逻辑（编排领域对象、调用端口）<br>
+                <span style="font-weight:normal;font-size:0.85rem;">application / ports — 应用定义的接口（基础设施必须实现）</span>
+            </div>
+            <div class="arrow-down">▼</div>
+            <div class="layer layer-domain">domain / exceptions — 领域异常，零外部依赖</div>
+            <div class="arrow-down">▼</div>
+            <div class="layer layer-infra">infrastructure / di / bootstrap — 组合根（唯一实例化具体类的地方）</div>
+            <div class="arrow-down">▼</div>
+            <div class="layer layer-core">
+                core — 技术实现：LLM Client、SQLite、HTTP Server、Scheduler、Memory<br>
+                agents / harness / bus / skills / tools — Agent 运行时、事件总线、技能、工具
+            </div>
+        </div>
+
+        <p><strong>核心原则：</strong></p>
+        <ul>
+            <li><code>domain/</code> 零外部依赖</li>
+            <li><code>application/</code> 只依赖 <code>domain/</code></li>
+            <li><code>interface/</code> 只依赖 <code>application/</code></li>
+            <li><code>infrastructure/</code> 实现 <code>application/ports/</code> 中定义的接口</li>
+            <li><strong>依赖方向永远向内</strong>，禁止跨层调用</li>
+        </ul>
+
+        <h2>二、有哪些 Agent</h2>
+        <p>系统内置 <strong>10 种 Agent</strong>，全部通过 <code>AgentHarness.register_factory()</code> 动态注册：</p>
+        <div class="agent-grid">
+            <div class="agent-card"><h4>🕷 Crawler</h4><p>arXiv 论文爬取与元数据提取</p></div>
+            <div class="agent-card"><h4>🔬 Analyzer</h4><p>论文深度分析（创新点、方法、实验）</p></div>
+            <div class="agent-card"><h4>🌐 Translator</h4><p>论文摘要与全文翻译</p></div>
+            <div class="agent-card"><h4>📖 Reader</h4><p>辅助阅读、段落解析、概念解释</p></div>
+            <div class="agent-card"><h4>📝 NoteTaker</h4><p>自动提取笔记与要点</p></div>
+            <div class="agent-card"><h4>⚖️ Comparer</h4><p>多篇论文对比分析</p></div>
+            <div class="agent-card"><h4>💡 Recommender</h4><p>基于阅读历史的论文推荐</p></div>
+            <div class="agent-card"><h4>📚 Citation</h4><p>引用关系解析与生成</p></div>
+            <div class="agent-card review"><h4>🔍 Reviewer</h4><p>操作完成后审核输出质量与正确性</p></div>
+            <div class="agent-card fail"><h4>🛠 FailureHandler</h4><p>失败诊断、分类、决策是否重试</p></div>
+        </div>
+
+        <h2>三、数据流</h2>
+
+        <h3>3.1 论文分析请求</h3>
+        <div class="flow">
+            <div class="flow-row">
+                <div class="flow-box http">HTTP POST<br>/api/papers/{id}/analyze</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box handler">Paper Handler<br>parse request</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">PaperService<br>get paper + build prompt</div>
+            </div>
+            <div class="flow-label">调用 AgentService 执行分析</div>
+            <div class="flow-row">
+                <div class="flow-box service">AgentService<br>spawn + execute</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box agent">AnalyzerAgent</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box kernel">AgentKernel.run()</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box llm">RoutingLLMClient<br>deep model</div>
+            </div>
+            <div class="flow-label">分析完成后进入审核流程</div>
+            <div class="flow-row">
+                <div class="flow-box service">WorkflowPostProcessor<br>review_step()</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box agent review">Reviewer Agent<br>audit quality</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box db">TraceRepository<br>record trace</div>
+            </div>
+            <div class="flow-label">返回结果</div>
+            <div class="flow-row">
+                <div class="flow-box http">HTTP 200<br>{analysis, review}</div>
+            </div>
+        </div>
+
+        <h3>3.2 智能对话请求</h3>
+        <div class="flow">
+            <div class="flow-row">
+                <div class="flow-box http">HTTP POST<br>/api/chat</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box handler">Chat Handler</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">ChatService</div>
+            </div>
+            <div class="flow-label">RAG 检索 + Prompt 构建</div>
+            <div class="flow-row">
+                <div class="flow-box db">PaperRepository<br>get_by_id()</div>
+                <div class="flow-arrow">+</div>
+                <div class="flow-box kernel">MemoryManager<br>search_rag()</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box llm">RoutingLLMClient<br>flash model</div>
+            </div>
+            <div class="flow-label">保存对话上下文，触发压缩检查</div>
+            <div class="flow-row">
+                <div class="flow-box kernel">add_chat_message()</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box kernel">compress()<br>if rounds >= 10</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box http">HTTP 200<br>{reply, ragSources}</div>
+            </div>
+        </div>
+
+        <h3>3.3 失败处理流程</h3>
+        <div class="flow">
+            <div class="flow-row">
+                <div class="flow-box agent">任意 Agent<br>执行失败</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">WorkflowPostProcessor<br>handle_failure()</div>
+            </div>
+            <div class="flow-label">查询执行轨迹，触发诊断</div>
+            <div class="flow-row">
+                <div class="flow-box db">TraceRepository<br>list_failed()</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box agent fail">FailureHandler Agent<br>diagnosis</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">决策：重试 / 终止 / 转人工</div>
+            </div>
+        </div>
+
+        <h2>四、多 LLM 架构</h2>
+        <div class="llm-tree">
+            <div class="llm-node llm-primary">Primary LLM — 主模型（默认使用）</div>
+            <div class="llm-vert"></div>
+            <div class="llm-children">
+                <div class="llm-branch">
+                    <div class="llm-node llm-fallback">Fallback 1</div>
+                    <p style="font-size:0.8rem;color:#718096;margin-top:4px;">主模型失败时切换</p>
+                </div>
+                <div class="llm-branch">
+                    <div class="llm-node llm-fallback">Fallback 2</div>
+                    <p style="font-size:0.8rem;color:#718096;margin-top:4px;">Fallback 1 也失败时切换</p>
+                </div>
+            </div>
+
+            <div style="margin-top:24px;"></div>
+
+            <div class="llm-node llm-primary">Dual Model Routing</div>
+            <div class="llm-vert"></div>
+            <div class="llm-children">
+                <div class="llm-branch">
+                    <div class="llm-node llm-flash">Flash Model</div>
+                    <p style="font-size:0.8rem;color:#718096;margin-top:4px;">简单任务：聊天、格式化、简单查询</p>
+                </div>
+                <div class="llm-branch">
+                    <div class="llm-node llm-deep">Deep Model</div>
+                    <p style="font-size:0.8rem;color:#718096;margin-top:4px;">复杂任务：分析、审核、失败诊断</p>
+                </div>
+            </div>
+        </div>
+
+        <p><strong>客户端实现：</strong></p>
+        <ul>
+            <li><code>OpenAIClient</code> — 基础 OpenAI 协议客户端</li>
+            <li><code>FallbackLLMClient</code> — 顺序链式降级：primary → backup1 → backup2</li>
+            <li><code>RoutingLLMClient</code> — 双模型路由：根据 <code>model_type="flash"|"deep"</code> 选择</li>
+        </ul>
+
+        <h2>五、记忆系统架构</h2>
+        <div class="memory-grid">
+            <div class="mem-box">
+                <h4>Short-Term Memory</h4>
+                <p>最近对话上下文<br>临时状态<br>自动淘汰（50 条）</p>
+            </div>
+            <div class="mem-box">
+                <h4>Long-Term Memory</h4>
+                <p>压缩归档的记忆<br>持久化存储<br>按类型 / 标签搜索</p>
+            </div>
+            <div class="mem-box">
+                <h4>RAG Memory</h4>
+                <p>论文向量知识库<br>语义检索<br>top_k 召回</p>
+            </div>
+        </div>
+        <div class="mem-arrow">▼</div>
+        <div style="text-align:center;margin-bottom:24px;">
+            <span class="badge badge-orange">MemoryCompressor</span>
+            <span style="color:#718096;font-size:0.9rem;">触发条件：对话轮数 >= 10</span>
+        </div>
+        <p><strong>注入式构造：</strong> <code>MemoryManager</code> 通过构造函数接收 <code>short_term</code>, <code>long_term</code>, <code>rag</code>, <code>compressor</code>，禁止内部 <code>new</code>。</p>
+
+        <h2>六、核心设计决策</h2>
+        <table>
+            <tr>
+                <th>决策</th>
+                <th>选择</th>
+                <th>理由</th>
+            </tr>
+            <tr>
+                <td>Web 框架</td>
+                <td>零框架（asyncio + socket + sqlite3）</td>
+                <td>最小依赖、完全可控、学习成本低</td>
+            </tr>
+            <tr>
+                <td>架构模式</td>
+                <td>Clean Architecture / Ports &amp; Adapters</td>
+                <td>依赖方向明确、测试友好、可替换基础设施</td>
+            </tr>
+            <tr>
+                <td>依赖注入</td>
+                <td>构造函数注入 + Bootstrap 组合根</td>
+                <td>显式依赖、无 Service Locator 反模式</td>
+            </tr>
+            <tr>
+                <td>LLM 客户端</td>
+                <td>自实现 OpenAI 协议 + Fallback + Routing</td>
+                <td>支持多厂商、自动降级、双模型路由</td>
+            </tr>
+            <tr>
+                <td>Agent 注册</td>
+                <td>Harness 工厂模式</td>
+                <td>动态扩展、延迟加载</td>
+            </tr>
+            <tr>
+                <td>记忆系统</td>
+                <td>三层架构（短时 / 长期 / RAG）</td>
+                <td>兼顾上下文、持久化、语义检索</td>
+            </tr>
+            <tr>
+                <td>日志</td>
+                <td>结构化 logging（非 print）</td>
+                <td>可搜索、可过滤、生产友好</td>
+            </tr>
+        </table>
+
+        <h2>七、目录结构</h2>
+        <div class="tree">
+            <div class="tree-line"><span class="tree-folder">domain/</span></div>
+            <div class="tree-line">  <span class="tree-file">exceptions.py</span> — 领域异常体系</div>
+            <div class="tree-line"><span class="tree-folder">application/</span></div>
+            <div class="tree-line">  <span class="tree-folder">ports/</span></div>
+            <div class="tree-line">    <span class="tree-file">infrastructure.py</span> — 基础设施端口</div>
+            <div class="tree-line">    <span class="tree-file">repositories.py</span> — 仓库端口</div>
+            <div class="tree-line">  <span class="tree-folder">services/</span></div>
+            <div class="tree-line">    <span class="tree-file">chat_service.py</span> — 对话业务逻辑</div>
+            <div class="tree-line">    <span class="tree-file">memory_service.py</span> — 记忆业务逻辑</div>
+            <div class="tree-line">    <span class="tree-file">agent_service.py</span> — Agent 业务逻辑</div>
+            <div class="tree-line">    <span class="tree-file">trace_service.py</span> — 轨迹业务逻辑</div>
+            <div class="tree-line">    <span class="tree-file">scheduler_service.py</span> — 调度器业务逻辑</div>
+            <div class="tree-line">    <span class="tree-file">orchestrator_service.py</span> — 编排后处理</div>
+            <div class="tree-line"><span class="tree-folder">interface/handlers/</span> — HTTP 薄适配层（12 个模块）</div>
+            <div class="tree-line"><span class="tree-folder">infrastructure/</span></div>
+            <div class="tree-line">  <span class="tree-folder">di/</span></div>
+            <div class="tree-line">    <span class="tree-file">bootstrap.py</span> — 组合根</div>
+            <div class="tree-line">  <span class="tree-file">logging.py</span> — 结构化日志</div>
+            <div class="tree-line"><span class="tree-folder">core/</span> — 技术实现</div>
+            <div class="tree-line">  <span class="tree-file">llm_client.py</span> — LLM 客户端</div>
+            <div class="tree-line">  <span class="tree-file">storage.py</span> — SQLite 存储</div>
+            <div class="tree-line">  <span class="tree-file">http_server.py</span> — 手动 HTTP 服务器</div>
+            <div class="tree-line">  <span class="tree-file">scheduler.py</span> — 定时任务调度器</div>
+            <div class="tree-line">  <span class="tree-folder">memory/</span> — 三层记忆系统</div>
+            <div class="tree-line"><span class="tree-folder">agent_framework/</span> — Agent 框架</div>
+            <div class="tree-line">  <span class="tree-file">kernel.py</span> — AgentKernel（Facade）</div>
+            <div class="tree-line">  <span class="tree-file">skill.py</span> — Skill 定义与注册</div>
+            <div class="tree-line">  <span class="tree-file">tool.py</span> — Tool 定义与注册</div>
+            <div class="tree-line">  <span class="tree-folder">middleware/</span> — Agent 中间件</div>
+            <div class="tree-line"><span class="tree-folder">harness/</span> — Agent 生命周期管理</div>
+            <div class="tree-line">  <span class="tree-file">harness.py</span> — AgentHarness</div>
+            <div class="tree-line">  <span class="tree-file">orchestrator.py</span> — AgentOrchestrator</div>
+            <div class="tree-line">  <span class="tree-file">state_machine.py</span> — 状态机</div>
+            <div class="tree-line"><span class="tree-folder">bus/</span> — 事件总线</div>
+            <div class="tree-line"><span class="tree-folder">agents/</span> — 10 种 Agent 实现</div>
+            <div class="tree-line"><span class="tree-folder">skills/</span> — 可复用技能</div>
+            <div class="tree-line"><span class="tree-folder">tools/</span> — 工具集</div>
+            <div class="tree-line"><span class="tree-folder">repositories/</span> — 仓库实现</div>
+            <div class="tree-line"><span class="tree-folder">services/</span> — 领域服务</div>
+            <div class="tree-line"><span class="tree-folder">models/</span> — 领域模型</div>
+            <div class="tree-line"><span class="tree-folder">migrations/</span> — 数据库迁移脚本</div>
+            <div class="tree-line"><span class="tree-file">main.py</span> — 入口（~30 行）</div>
+            <div class="tree-line"><span class="tree-file">ARCHITECTURE.html</span> — 本文档</div>
+        </div>
+
+        <h2>八、Agent 执行顺序</h2>
+
+        <h3>8.1 执行顺序由谁决定</h3>
+        <p><code>AgentOrchestrator</code> 是纯工作流引擎，通过<strong>拓扑排序</strong>决定执行顺序。</p>
+        <p>每个工作流由多个 <code>WorkflowStep</code> 组成，步骤通过 <code>dependencies</code> 字段声明依赖：</p>
+        <pre><code>@dataclass
+class WorkflowStep:
+    id: str
+    name: str
+    agent_type: str
+    params: dict
+    dependencies: list[str]   # &lt;-- 依赖其他步骤的 ID
+    result: Any = None
+    error: str = ""
+    status: str = "pending"</code></pre>
+
+        <h3>8.2 拓扑排序执行逻辑</h3>
+        <p><code>_topological_sort()</code> 返回按批次分组的有序步骤 ID：</p>
+        <ul>
+            <li><strong>同批次无依赖的步骤并行执行</strong>（<code>asyncio.gather</code>）</li>
+            <li><strong>有依赖的步骤等待前置批次完成后再执行</strong></li>
+            <li>检测到循环依赖时直接抛出异常</li>
+        </ul>
+
+        <div class="flow">
+            <div class="flow-label"><strong>示例：论文分析工作流</strong></div>
+            <div class="flow-row">
+                <div class="flow-box agent">crawler<br>爬取论文</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box agent">analyzer<br>分析论文</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box agent">translator<br>翻译摘要</div>
+            </div>
+            <div class="flow-label">批次 1: [crawler] | 批次 2: [analyzer] | 批次 3: [translator]</div>
+            <div class="flow-label">analyzer 依赖 crawler，translator 依赖 analyzer，三者串行执行</div>
+        </div>
+
+        <div class="flow">
+            <div class="flow-label"><strong>示例：并行对比工作流</strong></div>
+            <div class="flow-row">
+                <div class="flow-box agent">analyzer_A<br>分析论文 A</div>
+                <div class="flow-box agent">analyzer_B<br>分析论文 B</div>
+            </div>
+            <div class="flow-arrow" style="text-align:center;margin:4px 0;">▼</div>
+            <div class="flow-row">
+                <div class="flow-box agent">comparer<br>对比两篇论文</div>
+            </div>
+            <div class="flow-label">批次 1: [analyzer_A, analyzer_B] 并行 | 批次 2: [comparer] 串行</div>
+            <div class="flow-label">comparer 的 dependencies = ["analyzer_A", "analyzer_B"]</div>
+        </div>
+
+        <h3>8.3 后处理顺序</h3>
+        <p>每个步骤执行完成后，<code>WorkflowPostProcessor</code> 按以下顺序处理：</p>
+        <ol>
+            <li><strong>成功</strong>：触发 <code>review_step()</code> → Reviewer Agent 审核结果质量</li>
+            <li><strong>失败</strong>：触发 <code>handle_failure()</code> → FailureHandler Agent 诊断失败原因</li>
+        </ol>
+        <p>审核仅在 <code>agent_type ∈ (analyzer, translator, crawler, comparer)</code> 时触发，如需对新 Agent 启用审核，修改 <code>WorkflowPostProcessor.review_step()</code> 的判断条件即可。</p>
+
+        <h2>九、添加 Tool / Skill / Agent 的完整实现</h2>
+
+        <h3>9.1 添加新 Tool</h3>
+        <p>Tool 是 Agent 可直接调用的原子能力（如文件读写、HTTP 请求）。</p>
+        <ol>
+            <li>在 <code>tools/</code> 下新建 <code>xxx_tool.py</code>，继承 <code>Tool</code>：</li>
+        </ol>
+        <pre><code>from agent_framework.tool import Tool, ToolParameter, ToolResult
+
+class MyNewTool(Tool):
+    name = "my_new_tool"
+    description = "描述这个工具的作用"
+    parameters = [
+        ToolParameter(name="url", type="string", description="目标 URL"),
+        ToolParameter(name="timeout", type="integer", description="超时秒数", required=False, default=30),
+    ]
+
+    async def execute(self, url: str, timeout: int = 30, **kwargs) -&gt; ToolResult:
+        try:
+            # 工具逻辑
+            data = await fetch_something(url, timeout)
+            return ToolResult(success=True, data=data)
+        except Exception as e:
+            return ToolResult(success=False, error=str(e))</code></pre>
+        <ol start="2">
+            <li>在 <code>infrastructure/di/bootstrap.py</code> 的 <code>_build_infrastructure()</code> 中注册：</li>
+        </ol>
+        <pre><code>from tools.xxx_tool import MyNewTool
+
+# 在 tool_registry 注册处添加：
+tool_registry.register(MyNewTool())</code></pre>
+
+        <h3>9.2 添加新 Skill（Markdown + 渐进式披露）</h3>
+        <p>Skill 以 <strong>.md 文件</strong>形式存在，定义与执行分离，支持渐进式披露。</p>
+
+        <h4>步骤 1：写 Skill 定义（.md）</h4>
+        <p>在 <code>skills/</code> 下新建 <code>xxx.md</code>：</p>
+        <pre><code>---
+name: my_new_skill
+description: 描述这个技能的作用
+version: "1.0"
+tags: [search, fetch]
+required_tools: [http_request, file_system]
+input_schema:
+  - name: query
+    type: string
+    description: 搜索关键词
+    required: true
+  - name: limit
+    type: integer
+    description: 返回数量
+    required: false
+    default: 10
+output_schema:
+  results: list of items
+  total: integer
+executor: skills.executors.my_new_skill:execute
+---
+
+# my_new_skill
+
+## Purpose
+...
+
+## Execution Strategy
+1. ...
+2. ...
+
+## Examples
+...</code></pre>
+
+        <h4>步骤 2：写执行器（.py，可选）</h4>
+        <p>如需代码逻辑，在 <code>skills/executors/</code> 下新建 <code>xxx.py</code>：</p>
+        <pre><code>from agent_framework.skill_registry import SkillResult
+
+async def execute(kernel, context, query="", limit=10, **kwargs):
+    try:
+        result = await kernel.complete_chat(...)
+        return SkillResult(success=True, data={"results": result, "total": len(result)})
+    except Exception as e:
+        return SkillResult(success=False, message=str(e))</code></pre>
+
+        <h4>步骤 3：自动加载</h4>
+        <p><code>SkillRegistry.discover("skills")</code> 启动时自动扫描所有 <code>*.md</code> 文件，只解析 front matter（轻量级索引）。</p>
+
+        <h3>9.3 添加新 Agent 并控制执行顺序</h3>
+        <p>Agent 是工作流中的执行单元。添加新 Agent 分为两步：<strong>注册</strong> + <strong>编排</strong>。</p>
+
+        <h4>步骤 1：注册 Agent 工厂</h4>
+        <p>在 <code>infrastructure/di/bootstrap.py</code> 的 <code>_register_agent_factories()</code> 中添加：</p>
+        <pre><code>def my_agent_factory(instance):
+    from agents.my_agent import MyAgent, AgentConfig
+    config = AgentConfig(**instance.config)
+    agent = MyAgent(config, kernel)
+    instance.metadata["agent"] = agent
+    return agent.get_capabilities()
+
+harness.register_factory("my_agent", my_agent_factory)</code></pre>
+
+        <h4>步骤 2：在 Workflow 中编排执行顺序</h4>
+        <p>通过 <code>dependencies</code> 控制新 Agent 在何时执行：</p>
+        <pre><code>from harness.orchestrator import WorkflowStep
+
+steps = [
+    WorkflowStep(id="s1", name="crawl", agent_type="crawler", params={"url": "..."}),
+    WorkflowStep(id="s2", name="analyze", agent_type="analyzer", params={"paper_id": "..."}, dependencies=["s1"]),
+    WorkflowStep(id="s3", name="my_custom", agent_type="my_agent", params={"paper_id": "..."}, dependencies=["s2"]),
+]
+
+workflow = orchestrator.create_workflow("paper_pipeline", steps)
+result = await orchestrator.execute_workflow(workflow.id)</code></pre>
+        <p>上例执行顺序：<code>crawler → analyzer → my_agent</code>，因为 <code>my_agent</code> 依赖 <code>s2</code>，<code>s2</code> 依赖 <code>s1</code>。</p>
+
+        <h4>步骤 3：让新 Agent 参与审核 / 诊断（可选）</h4>
+        <p>若希望新 Agent 执行完成后触发 Reviewer 审核，修改 <code>application/services/orchestrator_service.py</code>：</p>
+        <pre><code>async def review_step(self, step, result) -&gt; None:
+    if step.agent_type not in ("analyzer", "translator", "crawler", "comparer", "my_agent"):
+        return
+    # ... 后续逻辑不变</code></pre>
+
+        <h2>十、Skill 系统（独立章节）</h2>
+
+        <h3>为什么用 Markdown</h3>
+        <ul>
+            <li><strong>定义与代码分离</strong>：产品经理/领域专家可以直接编辑 .md 文件</li>
+            <li><strong>渐进式披露</strong>：LLM 上下文只加载需要的层级，避免膨胀</li>
+            <li><strong>自描述</strong>：YAML front matter + Markdown 正文本身就是文档</li>
+        </ul>
+
+        <h3>渐进式披露级别</h3>
+        <table>
+            <tr>
+                <th>级别</th>
+                <th>暴露内容</th>
+                <th>用途</th>
+                <th>方法</th>
+            </tr>
+            <tr>
+                <td><span class="badge badge-green">L1 index</span></td>
+                <td>name + description + tags</td>
+                <td>LLM 快速匹配 / 用户浏览</td>
+                <td><code>list_skills()</code></td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-blue">L2 manifest</span></td>
+                <td>+ input_schema + output_schema + required_tools</td>
+                <td>LLM 参数填充 / 签名验证</td>
+                <td><code>get_manifest()</code></td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-orange">L3 full</span></td>
+                <td>完整 Markdown（执行策略、examples、prompt 模板）</td>
+                <td>实际执行 / 详细文档</td>
+                <td><code>to_llm_prompt(level="full")</code></td>
+            </tr>
+        </table>
+
+        <h3>执行机制</h3>
+        <ol>
+            <li><code>SkillRegistry.execute("arxiv_crawl", kernel, categories=["cs.AI"])</code></li>
+            <li>根据 input_schema 验证参数、填充默认值</li>
+            <li>动态导入 <code>skills.executors.arxiv_crawl:execute</code></li>
+            <li>调用 <code>execute(kernel, context={"paper_repo": ...}, **params)</code></li>
+            <li>返回 <code>SkillResult(success, data, message)</code></li>
+        </ol>
+
+        <h2>十一、扩展指南速查</h2>
+
+        <h3>添加新 Agent</h3>
+        <ol>
+            <li>在 <code>agents/</code> 下新建 <code>xxx.py</code>，继承 <code>BaseAgent</code></li>
+            <li>在 <code>infrastructure/di/bootstrap.py</code> <code>_register_agent_factories()</code> 中注册工厂</li>
+            <li>在 Workflow 中通过 <code>dependencies</code> 控制执行顺序</li>
+        </ol>
+
+        <h3>添加新 Skill（Markdown 方式）</h3>
+        <ol>
+            <li>在 <code>skills/</code> 下新建 <code>xxx.md</code>，写 YAML front matter + Markdown 正文</li>
+            <li>（可选）在 <code>skills/executors/</code> 下新建 <code>xxx.py</code> 实现执行函数</li>
+            <li>在 front matter 中设置 <code>executor</code> 字段指向执行函数</li>
+            <li><code>SkillRegistry.discover("skills")</code> 自动加载</li>
+        </ol>
+
+        <h3>添加新 Repository</h3>
+        <ol>
+            <li>在 <code>application/ports/repositories.py</code> 定义 <code>IXxxRepository</code></li>
+            <li>在 <code>repositories/</code> 下实现 <code>XxxRepository</code></li>
+            <li>在 <code>Bootstrap</code> 中注册并注入到 Service</li>
+        </ol>
+
+        <h3>添加新 LLM 提供商</h3>
+        <ol>
+            <li>在 <code>core/llm_client.py</code> 中新增 Client 类（继承 <code>LLMClient</code>）</li>
+            <li>在 <code>LLMClientFactory.create()</code> 中增加 provider 映射</li>
+        </ol>
+    </div>
+</body>
+</html>
